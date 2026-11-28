@@ -1,6 +1,6 @@
 import { Formik } from "formik";
 import { openInNewTab } from "../../utils/openInNewTab";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createInvoiceSchema } from "../../validators/invoice.validators";
 import { createInvoice } from "../../helpers/invoicesQueries";
 import { toast } from "sonner";
@@ -41,27 +41,19 @@ const NewInvoice = () => {
 
   const [loading, setLoading] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethods[]>([]);
-  const [productsTotal, setProductsTotal] = useState({
-    total: 0,
-    iva: 0,
-    precioSinIva: 0,
-  });
-  const [paymentsLeftValue, setPaymentsLeftValue] = useState(0);
   const [client, setClient] = useState<Client | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    const total = products.reduce(
-      (acc, product) => acc + product.productSubtotal,
-      0,
-    );
-
-    const precioSinIva = total / 1.21;
-    const iva = total - precioSinIva;
-
-    setProductsTotal({ total, iva, precioSinIva });
-    setPaymentsLeftValue(total);
-  }, [products]);
+  const total = products.reduce(
+    (acc, product) => acc + product.productSubtotal,
+    0,
+  );
+  const precioSinIva = total / 1.21;
+  const productsTotal = { total, precioSinIva, iva: total - precioSinIva };
+  const paymentsLeftValue = paymentMethods.reduce(
+    (left, paymentMethod) => left - Number(paymentMethod.valueToPay),
+    total,
+  );
 
   const newInvoice = (values: InvoiceData, resetForm: () => void) => {
     const error = validateInvoice(values, client, products, paymentsLeftValue);
@@ -84,7 +76,6 @@ const NewInvoice = () => {
         setClient(null);
         setSearchTerm("");
         setProducts([]);
-        setPaymentsLeftValue(0);
         setPaymentMethods([]);
         return res;
       });
@@ -115,15 +106,9 @@ const NewInvoice = () => {
   };
 
   const handleDeletePaymentMethod = (id: string) => {
-    const newPaymentMethods = paymentMethods.filter(
-      (paymentMethod) => paymentMethod.id !== id,
+    setPaymentMethods(
+      paymentMethods.filter((paymentMethod) => paymentMethod.id !== id),
     );
-    const updatedTotal = newPaymentMethods.reduce(
-      (total, paymentMethod) => total + Number(paymentMethod.valueToPay),
-      0,
-    );
-    setPaymentsLeftValue(productsTotal.total - updatedTotal);
-    setPaymentMethods(newPaymentMethods);
   };
 
   // Se elimina por identificador de línea: si el mismo producto está cargado dos
@@ -336,7 +321,6 @@ const NewInvoice = () => {
                   </h4>
                   <AddPaymentMethod
                     setPaymentMethods={setPaymentMethods}
-                    setPaymentsLeftValue={setPaymentsLeftValue}
                     paymentsLeftValue={paymentsLeftValue}
                   />
                 </div>

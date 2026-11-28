@@ -12,32 +12,34 @@ import { Search, Trash2 } from "lucide-react";
 const ProductsTable = () => {
   const { handleSearchProducts, loadingProducts, handleDeleteProduct } = useProducts();
   const [searchTerm, setSearchTerm] = useState("");
-  const [products, setProducts] = useState<ProductInDb[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  // Los resultados se guardan junto al texto que los produjo: de ahí sale si todavía se está buscando
+  const [search, setSearch] = useState<{ term: string; products: ProductInDb[] }>({
+    term: "",
+    products: [],
+  });
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
+  const term = searchTerm.trim();
+  const { products } = search;
+  const isSearching = term.length >= 3 && search.term !== term;
+
+  const setProducts = (update: (prev: ProductInDb[]) => ProductInDb[]) =>
+    setSearch((prev) => ({ ...prev, products: update(prev.products) }));
 
   useEffect(() => {
-    const term = searchTerm.trim();
+    if (term.length < 3) return;
 
-    if (!term || term.length < 3) {
-      setProducts([]);
-      setIsSearching(false);
-      return;
-    }
-
-    setIsSearching(true);
-
+    // Una respuesta que llega después de cambiar el texto se descarta
+    let cancelled = false;
     const handler = setTimeout(async () => {
       const results = await handleSearchProducts(term);
-      setProducts(results);
-      setIsSearching(false);
+      if (!cancelled) setSearch({ term, products: results });
     }, 500);
 
     return () => {
+      cancelled = true;
       clearTimeout(handler);
-      setIsSearching(false);
     };
-  }, [searchTerm, handleSearchProducts]);
+  }, [term, handleSearchProducts]);
 
   const confirmDeleteProduct = async (product: ProductInDb) => {
     Swal.fire({
@@ -64,7 +66,7 @@ const ProductsTable = () => {
     });
   };
 
-  const hasSufficientTerm = searchTerm.trim().length >= 3;
+  const hasSufficientTerm = term.length >= 3;
   const deleteInProgress = deletingProductId !== null;
 
   return (

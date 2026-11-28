@@ -11,7 +11,10 @@ const SessionProvider: React.FC<Props> = ({ children }) => {
   const [session, setSession] = useState(false);
   const [user, setUser] = useState<UserInfo | null>(null);
   const sessionRef = useRef(session);
-  sessionRef.current = session;
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
 
   useEffect(() => {
     let cancelled = false;

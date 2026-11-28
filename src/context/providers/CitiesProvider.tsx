@@ -11,11 +11,11 @@ const CitiesProvider: React.FC<Props> = ({ children }) => {
   const [cities, setCities] = useState<City[]>([]);
   const { session } = useSession();
 
+  // Al cerrar sesión se descartan los datos del usuario anterior
+  if (!session && cities.length > 0) setCities([]);
+
   useEffect(() => {
-    if (!session) {
-      setCities([]);
-      return;
-    }
+    if (!session) return;
     getCities()
       .then((res) => setCities(res.cities))
       .catch((err: ErrorMessage) => {
