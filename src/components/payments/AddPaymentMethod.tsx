@@ -113,9 +113,9 @@ const AddPaymentMethod: React.FC<Props> = ({
             }) => (
               <div className="flex flex-col">
                 <div className="mb-4">
-                  <Label htmlFor="methodId">Método de pago</Label>
+                  <Label htmlFor="addPayment-methodId">Método de pago</Label>
                   <Select
-                    id="methodId"
+                    id="addPayment-methodId"
                     onChange={handleChange}
                     name="method"
                     value={values.method}
@@ -139,9 +139,9 @@ const AddPaymentMethod: React.FC<Props> = ({
                 {values.method === "Crédito" && (
                   <>
                     <div className="mb-4">
-                      <Label htmlFor="creditCardId">Tarjeta de crédito</Label>
+                      <Label htmlFor="addPayment-creditCardId">Tarjeta de crédito</Label>
                       <Select
-                        id="creditCardId"
+                        id="addPayment-creditCardId"
                         name="creditCard"
                         value={values.creditCard}
                         onChange={handleChange}
@@ -164,11 +164,11 @@ const AddPaymentMethod: React.FC<Props> = ({
                       )}
                     </div>
                     <div className="mb-4">
-                      <Label htmlFor="paymentsQuantityId">
+                      <Label htmlFor="addPayment-paymentsQuantityId">
                         Cantidad de cuotas
                       </Label>
                       <Input
-                        id="paymentsQuantityId"
+                        id="addPayment-paymentsQuantityId"
                         placeholder="Ej: 3"
                         type="text"
                         name="paymentsQuantity"
@@ -194,11 +194,11 @@ const AddPaymentMethod: React.FC<Props> = ({
                   </>
                 )}
 
-                {values.method === "Tarjeta de débito" && (
+                {values.method === "Débito" && (
                   <div className="mb-4">
-                    <Label htmlFor="debitCardId">Tarjeta de débito</Label>
+                    <Label htmlFor="addPayment-debitCardId">Tarjeta de débito</Label>
                     <Select
-                      id="debitCardId"
+                      id="addPayment-debitCardId"
                       name="debitCard"
                       value={values.debitCard}
                       onChange={handleChange}
