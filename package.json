@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "tsc": "node ./node_modules/typescript-7/bin/tsc",
-    "build": "rm -rf dist/ && npm run tsc -- -b &&VITE_NODE_ENV=production vite build",
+    "build": "rm -rf dist/ && npm run tsc -- -b && VITE_NODE_ENV=production vite build",
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview"
