@@ -21,7 +21,8 @@ export const searchSalesValidatorSchema = yup.object().shape({
   toDate: optionalToDateSchema,
   saleNumber: yup
     .number()
-    .integer()
+    .typeError("El número de presupuesto debe ser un número")
+    .integer("El número de presupuesto debe ser un número entero")
     .min(1, "El número de venta debe ser mayor a 0")
     .optional(),
 });
