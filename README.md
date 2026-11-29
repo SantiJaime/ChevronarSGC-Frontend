@@ -19,7 +19,7 @@ El proyecto está desarrollado con las últimas tecnologías del ecosistema mode
 
 *   **Librería Principal:** [React 18](https://react.dev/)
 *   **Lenguaje:** [TypeScript](https://www.typescriptlang.org/)
-*   **Empaquetador y Build Tool:** [Vite](https://vitejs.dev/) (con `@vitejs/plugin-react-swc` para compilación super rápida).
+*   **Empaquetador y Build Tool:** [Vite](https://vitejs.dev/) (con `@vitejs/plugin-react`).
 *   **Estilos y UI:** [Tailwind CSS v4](https://tailwindcss.com/)
 *   **Manejo de Formularios y Validación:** [Formik](https://formik.org/) + [Yup](https://github.com/jquense/yup)
 *   **Enrutamiento:** [React Router v7](https://reactrouter.com/)

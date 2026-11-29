@@ -1,4 +1,4 @@
-import { type ReactNode, useState, useMemo, useContext, useEffect } from "react";
+import { type ReactNode, useState, useMemo, useContext } from "react";
 import { SessionContext } from "../SessionContext";
 import { SalesContext } from "../SalesContext";
 
@@ -11,9 +11,7 @@ const SalesProvider: React.FC<Props> = ({ children }) => {
   const session = useContext(SessionContext)?.session;
 
   // Al cerrar sesión se descarta el listado del usuario anterior
-  useEffect(() => {
-    if (!session) setSales([]);
-  }, [session]);
+  if (!session && sales.length > 0) setSales([]);
 
   const value = useMemo(() => ({ sales, setSales }), [sales]);
 

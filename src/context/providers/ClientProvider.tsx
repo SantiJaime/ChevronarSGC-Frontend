@@ -11,11 +11,11 @@ const ClientProvider: React.FC<Props> = ({ children }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const { session } = useSession();
 
+  // Al cerrar sesión se descartan los datos del usuario anterior
+  if (!session && clients.length > 0) setClients([]);
+
   useEffect(() => {
-    if (!session) {
-      setClients([]);
-      return;
-    }
+    if (!session) return;
     getClients()
       .then((res) => setClients(res.clients))
       .catch((err: ErrorMessage) => {

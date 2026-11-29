@@ -3,7 +3,6 @@ import { SELLERS } from "../../constants/const";
 import AddProduct from "../products/AddProduct";
 import { getLineKey } from "../../utils/productLines";
 import { formatPrice } from "../../utils/utils";
-import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { type NewSale as NewSaleFormValues, newSaleSchema } from "../../validators/sale.validators";
 import { toast } from "sonner";
@@ -19,18 +18,12 @@ import { Table, TableHead, TableBody, TableRow, TableCell, TableHeaderCell } fro
 import { Check, Trash2 } from "lucide-react";
 
 const NewSale = () => {
-  const [productsTotal, setProductsTotal] = useState(0);
   const { handleCreate, loading } = useSales();
   const { products, setProducts } = useInvoiceProducts();
-
-  useEffect(() => {
-    const total = products.reduce(
-      (total, product) => total + product.productSubtotal,
-      0,
-    );
-
-    setProductsTotal(total);
-  }, [products]);
+  const productsTotal = products.reduce(
+    (total, product) => total + product.productSubtotal,
+    0,
+  );
 
   const handleSubmit = async (values: NewSaleFormValues, resetForm: () => void) => {
     if (products.length === 0) {

@@ -9,7 +9,7 @@ import {
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { NumericFormat } from "react-number-format";
-import { TAX_CONFIG, TaxTable } from "../../constants/card_tax";
+import { TAX_CONFIG } from "../../constants/card_tax";
 import { formatPrice } from "../../utils/utils";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
@@ -20,13 +20,11 @@ import { X } from "lucide-react";
 
 interface Props {
   setPaymentMethods: React.Dispatch<React.SetStateAction<PaymentMethods[]>>;
-  setPaymentsLeftValue: React.Dispatch<React.SetStateAction<number>>;
   paymentsLeftValue: number;
 }
 
 const AddPaymentMethod: React.FC<Props> = ({
   setPaymentMethods,
-  setPaymentsLeftValue,
   paymentsLeftValue,
 }) => {
   const [show, setShow] = useState(false);
@@ -53,16 +51,12 @@ const AddPaymentMethod: React.FC<Props> = ({
     }
 
     let valueWithInterest = Number(values.valueToPay);
-    let interest: number | null = null;
-    let taxTable: TaxTable | null = null;
-
     if (values.method === "Crédito") {
       const payments = isNaN(Number(values.paymentsQuantity))
         ? values.paymentsQuantity.toUpperCase()
         : Number(values.paymentsQuantity);
 
-      taxTable = TAX_CONFIG[values.creditCard as string];
-      interest = taxTable[payments];
+      const interest = TAX_CONFIG[values.creditCard as string][payments];
 
       if (interest === undefined) {
         toast.error(
@@ -77,7 +71,6 @@ const AddPaymentMethod: React.FC<Props> = ({
       ...prevPaymentMethods,
       { ...values, valueWithInterest },
     ]);
-    setPaymentsLeftValue(remainingAfterPayment);
     handleClose();
   };
 
@@ -120,9 +113,9 @@ const AddPaymentMethod: React.FC<Props> = ({
             }) => (
               <div className="flex flex-col">
                 <div className="mb-4">
-                  <Label htmlFor="methodId">Método de pago</Label>
+                  <Label htmlFor="addPayment-methodId">Método de pago</Label>
                   <Select
-                    id="methodId"
+                    id="addPayment-methodId"
                     onChange={handleChange}
                     name="method"
                     value={values.method}
@@ -146,9 +139,9 @@ const AddPaymentMethod: React.FC<Props> = ({
                 {values.method === "Crédito" && (
                   <>
                     <div className="mb-4">
-                      <Label htmlFor="creditCardId">Tarjeta de crédito</Label>
+                      <Label htmlFor="addPayment-creditCardId">Tarjeta de crédito</Label>
                       <Select
-                        id="creditCardId"
+                        id="addPayment-creditCardId"
                         name="creditCard"
                         value={values.creditCard}
                         onChange={handleChange}
@@ -171,11 +164,11 @@ const AddPaymentMethod: React.FC<Props> = ({
                       )}
                     </div>
                     <div className="mb-4">
-                      <Label htmlFor="paymentsQuantityId">
+                      <Label htmlFor="addPayment-paymentsQuantityId">
                         Cantidad de cuotas
                       </Label>
                       <Input
-                        id="paymentsQuantityId"
+                        id="addPayment-paymentsQuantityId"
                         placeholder="Ej: 3"
                         type="text"
                         name="paymentsQuantity"
@@ -201,11 +194,11 @@ const AddPaymentMethod: React.FC<Props> = ({
                   </>
                 )}
 
-                {values.method === "Tarjeta de débito" && (
+                {values.method === "Débito" && (
                   <div className="mb-4">
-                    <Label htmlFor="debitCardId">Tarjeta de débito</Label>
+                    <Label htmlFor="addPayment-debitCardId">Tarjeta de débito</Label>
                     <Select
-                      id="debitCardId"
+                      id="addPayment-debitCardId"
                       name="debitCard"
                       value={values.debitCard}
                       onChange={handleChange}

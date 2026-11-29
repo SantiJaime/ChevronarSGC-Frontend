@@ -1,4 +1,4 @@
-import { type ReactNode, useState, useMemo, useContext, useEffect } from 'react';
+import { type ReactNode, useState, useMemo, useContext } from 'react';
 import { SessionContext } from '../SessionContext';
 import { InvoiceProductsContext } from '../InvoiceProductsContext';
 
@@ -11,9 +11,7 @@ const InvoiceProductsProvider: React.FC<Props> = ({ children }) => {
   const session = useContext(SessionContext)?.session;
 
   // Al cerrar sesión se descartan los productos cargados (PC compartida entre usuarios)
-  useEffect(() => {
-    if (!session) setProducts([]);
-  }, [session]);
+  if (!session && products.length > 0) setProducts([]);
   
   const value = useMemo(() => ({ products, setProducts }), [products]);
 

@@ -1,6 +1,6 @@
 import { Formik } from "formik";
 import { openInNewTab } from "../../utils/openInNewTab";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createBudget } from "../../helpers/invoicesQueries";
 import { toast } from "sonner";
 import AddProduct from "../products/AddProduct";
@@ -40,38 +40,23 @@ const NewBudget = () => {
   const { products, setProducts } = useInvoiceProducts();
   const [client, setClient] = useState<Client | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [productsTotal, setProductsTotal] = useState({
-    total: 0,
-    iva: 0,
-    precioSinIva: 0,
-  });
-  const [paymentsLeftValue, setPaymentsLeftValue] = useState(
-    productsTotal.total,
-  );
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethods[]>([]);
 
-  useEffect(() => {
-    const total = products.reduce(
-      (total, product) => total + product.productSubtotal,
-      0,
-    );
-    const precioSinIva = total / 1.21;
-    const iva = precioSinIva * 0.21;
-
-    setProductsTotal({ total, iva, precioSinIva });
-    setPaymentsLeftValue(total);
-  }, [products]);
+  const total = products.reduce(
+    (total, product) => total + product.productSubtotal,
+    0,
+  );
+  const precioSinIva = total / 1.21;
+  const productsTotal = { total, precioSinIva, iva: precioSinIva * 0.21 };
+  const paymentsLeftValue = paymentMethods.reduce(
+    (left, paymentMethod) => left - Number(paymentMethod.valueToPay),
+    total,
+  );
 
   const handleDeletePaymentMethod = (id: string) => {
-    const newPaymentMethods = paymentMethods.filter(
-      (paymentMethod) => paymentMethod.id !== id,
+    setPaymentMethods(
+      paymentMethods.filter((paymentMethod) => paymentMethod.id !== id),
     );
-    const updatedTotal = newPaymentMethods.reduce(
-      (total, paymentMethod) => total + Number(paymentMethod.valueToPay),
-      0,
-    );
-    setPaymentsLeftValue(productsTotal.total - updatedTotal);
-    setPaymentMethods(newPaymentMethods);
   };
 
   // Se elimina por identificador de línea: si el mismo producto está cargado dos
@@ -117,7 +102,6 @@ const NewBudget = () => {
         setClient(null);
         setSearchTerm("");
         setProducts([]);
-        setPaymentsLeftValue(0);
         setPaymentMethods([]);
         return res;
       });
@@ -283,7 +267,6 @@ const NewBudget = () => {
                 <div className="mb-4">
                   <AddPaymentMethod
                     setPaymentMethods={setPaymentMethods}
-                    setPaymentsLeftValue={setPaymentsLeftValue}
                     paymentsLeftValue={paymentsLeftValue}
                   />
                 </div>
