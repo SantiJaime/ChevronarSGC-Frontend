@@ -53,7 +53,7 @@ export const ARG_PROVINCES = [
   "Tierra del Fuego",
   "Tucumán",
 ];
-export const SALE_POINTS = [
+export const SALE_POINTS_MOHADILE = [
   {
     name: "Av. San Martín 112 - 00011",
     value: "00011",
@@ -63,6 +63,23 @@ export const SALE_POINTS = [
     value: "00012",
   },
 ];
+
+export const SALE_POINTS_CHEVRONAR = [
+  {
+    name: "Av. San Martín 112 - 00001",
+    value: "00001",
+  },
+  {
+    name: "Av. Colón 315 - 00002",
+    value: "00002",
+  },
+];
+
+// Las claves son los valores de CUIT_MAP
+export const SALE_POINTS_BY_CUIT: Record<string, typeof SALE_POINTS_MOHADILE> = {
+  "0": SALE_POINTS_MOHADILE,
+  "1": SALE_POINTS_CHEVRONAR,
+};
 
 export const BUDGET_SALE_POINTS = [
   {
@@ -175,7 +192,7 @@ export const CUIT_MAP = [
   },
   {
     value: 1,
-    label: "Chevronar SRL - AÚN NO DISPONIBLE",
+    label: "Chevronar SRL",
   },
 ];
 

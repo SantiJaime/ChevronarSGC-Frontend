@@ -8,15 +8,13 @@ import useBarcodeScanner from "../../hooks/useBarcodeScanner";
 import { newLineId } from "../../utils/productLines";
 import useInvoiceProducts from "../../hooks/useInvoiceProducts";
 import { formatPrice } from "../../utils/utils";
-import Swal from "sweetalert2";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Label } from "../ui/Label";
 import { Spinner } from "../ui/Spinner";
-import { Badge } from "../ui/Badge";
 import { Dropdown } from "../ui/Dropdown";
-import { Tag, DollarSign, ShoppingCart, Barcode, X } from "lucide-react";
+import { Tag, DollarSign, ShoppingCart } from "lucide-react";
 
 interface Props {
   setEditProducts?: React.Dispatch<React.SetStateAction<Product[]>>;
@@ -28,7 +26,6 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
   const [show, setShow] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [product, setProduct] = useState<ProductInDb | null>(null);
-  const [unlinkedBarcode, setUnlinkedBarcode] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<ProductInDb[]>([]);
   const isSelectingProduct = useRef(false);
   // Identifica la última búsqueda: las respuestas de búsquedas anteriores se descartan
@@ -36,12 +33,8 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
   const nameSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scanInFlightRef = useRef(false);
 
-  const {
-    handleSearchProducts,
-    handleFindByBarcode,
-    loadingProducts,
-    handleAddBarcode,
-  } = useProducts();
+  const { handleSearchProducts, handleFindByBarcode, loadingProducts } =
+    useProducts();
   const { setProducts } = useInvoiceProducts();
 
   const handleClose = () => {
@@ -144,26 +137,7 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
     if (value.trim().length < 3) setFilteredProducts([]);
   };
 
-  // allowLinking = false cuando el producto se eligió escaneando su propio código:
-  // no corresponde ofrecer vincularle un código pendiente anterior
-  const handleSelect = async (selectedProduct: ProductInDb, allowLinking = true) => {
-    if (unlinkedBarcode && allowLinking) {
-      Swal.fire({
-        title: `¿Deseas vincular el código de barras ${unlinkedBarcode} al producto "${selectedProduct.productName}"?`,
-        text: "Esta acción no se puede deshacer",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#05b000",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Si, vincular",
-        cancelButtonText: "Cancelar",
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          await handleAddBarcode(selectedProduct._id, unlinkedBarcode);
-          setUnlinkedBarcode(null);
-        }
-      });
-    }
+  const handleSelect = (selectedProduct: ProductInDb) => {
     setProduct({ ...selectedProduct });
     setSearchTermSilently(
       `${selectedProduct.productName} - $${formatPrice(selectedProduct.price)}`,
@@ -185,8 +159,7 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
       if (matches === null || searchId !== searchIdRef.current) return;
 
       if (matches.length === 1) {
-        setUnlinkedBarcode(null);
-        handleSelect(matches[0], false);
+        handleSelect(matches[0]);
         return;
       }
 
@@ -203,10 +176,9 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
       // Código desconocido: nunca se elige un producto "parecido"
       setProduct(null);
       setFilteredProducts([]);
-      setUnlinkedBarcode(code);
       setSearchTermSilently("");
       toast.info(
-        `Código ${code} sin vincular. Busque el producto manualmente para vincularlo.`,
+        `No se encontraron productos con el código ${code}. Por favor, escriba su nombre.`,
       );
     } finally {
       scanInFlightRef.current = false;
@@ -359,25 +331,6 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
             </div>
 
             <div className="flex justify-end items-center gap-2">
-              {unlinkedBarcode && (
-                <Badge
-                  variant="warning"
-                  className="flex items-center gap-2 px-3 py-2"
-                >
-                  <Barcode className="h-4 w-4" />
-                  <span>
-                    Código a vincular: <strong>{unlinkedBarcode}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setUnlinkedBarcode(null)}
-                    className="ml-1 hover:text-destructive transition-colors"
-                    title="Cancelar vinculacion"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </Badge>
-              )}
               <Button
                 variant="default"
                 type="button"
