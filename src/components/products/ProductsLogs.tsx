@@ -55,10 +55,7 @@ const ProductsLogs = () => {
     }
     const term = searchTerm.trim();
 
-    if (!term || term.length < 3) {
-      setFilteredProducts([]);
-      return;
-    }
+    if (term.length < 3) return;
 
     const timer = setTimeout(async () => {
       const searchId = ++searchIdRef.current;
@@ -86,6 +83,7 @@ const ProductsLogs = () => {
   const handleInputChange = (value: string) => {
     setSearchTerm(value);
     setProduct(null);
+    if (value.trim().length < 3) setFilteredProducts([]);
   };
 
   const handleSelect = (selectedProduct: ProductInDb) => {

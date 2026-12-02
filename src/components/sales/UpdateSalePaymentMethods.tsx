@@ -21,7 +21,7 @@ import {
 } from "../../constants/const";
 import { NumericFormat } from "react-number-format";
 import { IUpdateSalePaymentMethod, updateSalePaymentMethodSchema } from "../../validators/sale.validators";
-import { TAX_CONFIG, TaxTable } from "../../constants/card_tax";
+import { TAX_CONFIG } from "../../constants/card_tax";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { formatPrice } from "../../utils/utils";
@@ -71,7 +71,6 @@ const UpdateSalePaymentMethods: React.FC<Props> = ({ sale, show, onHide }) => {
     }
 
     let interest: number | null = null;
-    let taxTable: TaxTable | null = null;
 
     let totalWithInterest = values.total;
 
@@ -80,8 +79,7 @@ const UpdateSalePaymentMethods: React.FC<Props> = ({ sale, show, onHide }) => {
         ? values.paymentsQuantity.toUpperCase()
         : Number(values.paymentsQuantity);
 
-      taxTable = TAX_CONFIG[values.creditCard as string];
-      interest = taxTable[payments];
+      interest = TAX_CONFIG[values.creditCard as string][payments];
 
       if (interest === undefined) {
         toast.error(

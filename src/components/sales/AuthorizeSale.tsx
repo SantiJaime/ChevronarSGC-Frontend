@@ -1,8 +1,8 @@
 import { Formik } from "formik";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CREDIT_CARDS, DEBIT_CARDS, SALE_CONDITIONS } from "../../constants/const";
 import { authorizeSaleSchema, IAuthorizeSale } from "../../validators/sale.validators";
-import { TAX_CONFIG, TaxTable } from "../../constants/card_tax";
+import { TAX_CONFIG } from "../../constants/card_tax";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { validateAuthorizeSale } from "../../validators/sale.validators";
@@ -34,9 +34,15 @@ interface Props {
 
 const AuthorizeSale: React.FC<Props> = ({ sale, handleAuthorizeSale, show, onHide }) => {
   const [loading, setLoading] = useState(false);
-  const [paymentsLeftValue, setPaymentsLeftValue] = useState(sale.total);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethods[]>([]);
-  const [multiplePaymentsTotal, setMultiplePaymentsTotal] = useState(0);
+  const paymentsLeftValue = paymentMethods.reduce(
+    (left, paymentMethod) => left - Number(paymentMethod.valueToPay),
+    sale.total,
+  );
+  const multiplePaymentsTotal = paymentMethods.reduce(
+    (total, paymentMethod) => total + Number(paymentMethod.valueWithInterest),
+    0,
+  );
 
   const handleSubmit = (values: IAuthorizeSale, resetForm: () => void) => {
     const errors = validateAuthorizeSale(
@@ -51,7 +57,6 @@ const AuthorizeSale: React.FC<Props> = ({ sale, handleAuthorizeSale, show, onHid
     }
 
     let interest: number | null = null;
-    let taxTable: TaxTable | null = null;
     let totalValue = sale.total;
 
     if (values.method === "Crédito") {
@@ -59,8 +64,7 @@ const AuthorizeSale: React.FC<Props> = ({ sale, handleAuthorizeSale, show, onHid
         ? values.paymentsQuantity.toUpperCase()
         : Number(values.paymentsQuantity);
 
-      taxTable = TAX_CONFIG[values.creditCard as string];
-      interest = taxTable[payments];
+      interest = TAX_CONFIG[values.creditCard as string][payments];
 
       if (interest === undefined) {
         toast.error(
@@ -128,31 +132,10 @@ const AuthorizeSale: React.FC<Props> = ({ sale, handleAuthorizeSale, show, onHid
   };
 
   const handleDeletePaymentMethod = (id: string) => {
-    const newPaymentMethods = paymentMethods.filter(
-      (paymentMethod) => paymentMethod.id !== id,
+    setPaymentMethods(
+      paymentMethods.filter((paymentMethod) => paymentMethod.id !== id),
     );
-    const updatedTotal = newPaymentMethods.reduce(
-      (total, paymentMethod) => total + Number(paymentMethod.valueToPay),
-      0,
-    );
-    setPaymentsLeftValue(multiplePaymentsTotal - updatedTotal);
-    setPaymentMethods(newPaymentMethods);
   };
-
-  useEffect(() => {
-    const multiplePaymentsTotal = paymentMethods.reduce(
-      (total, paymentMethod) => total + Number(paymentMethod.valueToPay),
-      0,
-    );
-    const multiplePaymentsTotalWithInterest = paymentMethods.reduce(
-      (total, paymentMethod) => total + Number(paymentMethod.valueWithInterest),
-      0,
-    );
-
-    const total = sale.total - multiplePaymentsTotal;
-    setPaymentsLeftValue(total);
-    setMultiplePaymentsTotal(multiplePaymentsTotalWithInterest);
-  }, [paymentMethods, sale.total]);
 
   return (
     <Modal show={show} onHide={onHide} size="lg" backdrop="static">
@@ -281,7 +264,6 @@ const AuthorizeSale: React.FC<Props> = ({ sale, handleAuthorizeSale, show, onHid
                     <div className="flex justify-end mb-4">
                       <AddPaymentMethod
                         setPaymentMethods={setPaymentMethods}
-                        setPaymentsLeftValue={setPaymentsLeftValue}
                         paymentsLeftValue={paymentsLeftValue}
                       />
                     </div>

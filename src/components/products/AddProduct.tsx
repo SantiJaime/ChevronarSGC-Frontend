@@ -47,6 +47,7 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
   const handleClose = () => {
     setShow(false);
     setSearchTerm("");
+    setFilteredProducts([]);
     setProduct(null);
     resetForm();
   };
@@ -86,10 +87,7 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
     }
     const term = searchTerm.trim();
 
-    if (!term || term.length < 3) {
-      setFilteredProducts([]);
-      return;
-    }
+    if (term.length < 3) return;
 
     const timer = setTimeout(async () => {
       const searchId = ++searchIdRef.current;
@@ -143,6 +141,7 @@ const AddProduct: React.FC<Props> = ({ setEditProducts }) => {
   const handleInputChange = (value: string) => {
     setSearchTerm(value);
     setProduct(null);
+    if (value.trim().length < 3) setFilteredProducts([]);
   };
 
   // allowLinking = false cuando el producto se eligió escaneando su propio código:
