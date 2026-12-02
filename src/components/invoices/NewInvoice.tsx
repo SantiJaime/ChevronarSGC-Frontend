@@ -12,7 +12,7 @@ import {
   CUIT_MAP,
   DEBIT_CARDS,
   SALE_CONDITIONS,
-  SALE_POINTS,
+  SALE_POINTS_BY_CUIT,
 } from "../../constants/const";
 import { validateInvoice } from "../../validators/invoice.validators";
 import AddPaymentMethod from "../payments/AddPaymentMethod";
@@ -148,7 +148,7 @@ const NewInvoice = () => {
           paymentsQuantity: "1",
         }}
       >
-        {({ values, errors, touched, handleChange, handleSubmit }) => (
+        {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
           <form noValidate onSubmit={handleSubmit}>
             <h4 className="text-lg font-semibold mb-4">Datos del cliente</h4>
 
@@ -160,10 +160,13 @@ const NewInvoice = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
-                <Label htmlFor="cuitOptionId">CUIT de facturacion</Label>
+                <Label htmlFor="cuitOptionId">CUIT de facturación</Label>
                 <Select
                   id="cuitOptionId"
-                  onChange={handleChange}
+                  onChange={(ev) => {
+                    handleChange(ev);
+                    setFieldValue("salePoint", "");
+                  }}
                   value={values.cuitOption}
                   name="cuitOption"
                   error={touched.cuitOption && !!errors.cuitOption}
@@ -220,7 +223,7 @@ const NewInvoice = () => {
                   className="mt-1"
                 >
                   <option value="">Punto de venta no seleccionado</option>
-                  {SALE_POINTS.map((point) => (
+                  {(SALE_POINTS_BY_CUIT[values.cuitOption] ?? []).map((point) => (
                     <option key={point.name} value={point.value}>
                       {point.name}
                     </option>
