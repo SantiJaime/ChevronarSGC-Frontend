@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { TAX_CONFIG } from "../constants/card_tax";
 import {
   fromDateValidatorSchema,
   toDateValidatorSchema,
@@ -95,6 +96,13 @@ export const validateInvoice = <T extends InvoiceData | BudgetData>(
 
   if (requiresPayments)
     return "Debe ingresar la cantidad de cuotas para generar la factura";
+
+  // Mismo control que al autorizar una venta: la tarjeta tiene que ofrecer esas cuotas.
+  if (
+    saleCond === "Crédito" &&
+    TAX_CONFIG[creditCard ?? ""]?.[paymentsQuantity.toUpperCase()] === undefined
+  )
+    return `No existen ${paymentsQuantity} cuotas para la tarjeta ${creditCard}`;
 
   if (invalidPayments)
     return "El valor total de la factura es mayor a la suma del valor de los métodos de pago ingresados";

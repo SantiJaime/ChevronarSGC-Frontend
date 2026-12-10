@@ -267,42 +267,32 @@ const Sales = () => {
             <Label htmlFor="saleFromDateId">Desde</Label>
             <Input
               id="saleFromDateId"
-              type="text"
+              type="date"
               name="fromDate"
               value={values.fromDate}
-              onChange={(ev) => {
-                let value = ev.target.value.replace(/[^0-9]/g, "");
-                if (value.length > 4)
-                  value = `${value.slice(0, 4)}-${value.slice(4)}`;
-                if (value.length > 7)
-                  value = `${value.slice(0, 7)}-${value.slice(7, 9)}`;
-                setFieldValue("fromDate", value);
-              }}
-              placeholder="YYYY-MM-DD"
+              onChange={(ev) => setFieldValue("fromDate", ev.target.value)}
               error={touched.fromDate && !!errors.fromDate}
               className="mt-1"
             />
+            {errors.fromDate && touched.fromDate && (
+              <span className="text-sm text-destructive">{errors.fromDate}</span>
+            )}
           </div>
 
           <div>
             <Label htmlFor="saleToDateId">Hasta</Label>
             <Input
               id="saleToDateId"
-              type="text"
+              type="date"
               name="toDate"
               value={values.toDate}
-              onChange={(ev) => {
-                let value = ev.target.value.replace(/[^0-9]/g, "");
-                if (value.length > 4)
-                  value = `${value.slice(0, 4)}-${value.slice(4)}`;
-                if (value.length > 7)
-                  value = `${value.slice(0, 7)}-${value.slice(7, 9)}`;
-                setFieldValue("toDate", value);
-              }}
-              placeholder="YYYY-MM-DD"
+              onChange={(ev) => setFieldValue("toDate", ev.target.value)}
               error={touched.toDate && !!errors.toDate}
               className="mt-1"
             />
+            {errors.toDate && touched.toDate && (
+              <span className="text-sm text-destructive">{errors.toDate}</span>
+            )}
           </div>
         </div>
 
@@ -317,8 +307,12 @@ const Sales = () => {
               onChange={handleChange}
               placeholder="Ej: 20"
               autoComplete="off"
+              error={touched.saleNumber && !!errors.saleNumber}
               className="mt-1"
             />
+            {errors.saleNumber && touched.saleNumber && (
+              <span className="text-sm text-destructive">{errors.saleNumber}</span>
+            )}
           </div>
         </div>
 

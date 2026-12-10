@@ -51,11 +51,15 @@ const SalesAmounts = () => {
 
   const { values, errors, touched, handleChange, handleSubmit } = formik;
 
+  // Estos botones no envían el formulario, así que hay que validar a mano.
+  const isDateValid = async () => {
+    await formik.setFieldTouched("date");
+    const formErrors = await formik.validateForm();
+    return !formErrors.date;
+  };
+
   const handleClickSheets = async () => {
-    if (!values.date) {
-      toast.error("Seleccione una fecha para exportar los datos");
-      return;
-    }
+    if (!(await isDateValid())) return;
 
     const res = await handleExportToSheets(values.date);
     if (res) {
@@ -88,10 +92,7 @@ const SalesAmounts = () => {
   };
 
   const handleClickGetSheets = async () => {
-    if (!values.date) {
-      toast.error("Seleccione una fecha para ver la hoja de cálculo");
-      return;
-    }
+    if (!(await isDateValid())) return;
 
     const res = await handleGetGoogleSheet(values.date);
     if (res) {

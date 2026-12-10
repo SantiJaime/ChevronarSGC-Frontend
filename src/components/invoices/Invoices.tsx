@@ -14,7 +14,7 @@ import {
   CUIT_MAP,
   DEBIT_CARDS,
   SALE_CONDITIONS,
-  SALE_POINTS,
+  SALE_POINTS_BY_CUIT,
 } from "../../constants/const";
 import InvoiceDetails from "./InvoiceDetails";
 import { validateSearchInvoice } from "../../validators/invoice.validators";
@@ -231,7 +231,10 @@ const Invoices = () => {
               id="cuitOptionId"
               name="cuitOption"
               value={values.cuitOption}
-              onChange={handleChange}
+              onChange={(ev) => {
+                handleChange(ev);
+                setFieldValue("salePoint", "");
+              }}
               error={touched.cuitOption && !!errors.cuitOption}
               className="mt-1"
             >
@@ -256,7 +259,7 @@ const Invoices = () => {
               className="mt-1"
             >
               <option value="">Punto de venta no seleccionado</option>
-              {SALE_POINTS.map((point) => (
+              {(SALE_POINTS_BY_CUIT[values.cuitOption] ?? []).map((point) => (
                 <option value={point.value} key={point.name}>{point.name}</option>
               ))}
             </Select>
@@ -455,7 +458,7 @@ const Invoices = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {invoice.salePoint === "00011" ? "Av. San Martin 112" : "Av. Colon 315"}
+                    {["00001", "00011"].includes(invoice.salePoint) ? "Av. San Martin 112" : "Av. Colon 315"}
                   </TableCell>
                   <TableCell>
                     <span className={`px-2 py-1 rounded-md text-xs font-medium ${
