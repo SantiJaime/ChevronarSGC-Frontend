@@ -29,6 +29,15 @@ describe("validateInvoice", () => {
     expect(validateInvoice(noQuantity, client, products, 0)).toMatch(/cuotas/);
   });
 
+  it("rechaza cuotas que la tarjeta de crédito no ofrece", () => {
+    const valid = (creditCard: string, paymentsQuantity: string) =>
+      validateInvoice(invoice({ saleCond: "Crédito", creditCard, paymentsQuantity }), client, products, 0);
+    expect(valid("Visa", "6")).toBeNull();
+    expect(valid("Naranja", "z")).toBeNull();
+    expect(valid("Visa", "4")).toMatch(/No existen 4 cuotas/);
+    expect(valid("Sol", "1")).toMatch(/No existen/);
+  });
+
   it("con múltiples métodos exige que el saldo quede en cero", () => {
     const multiple = invoice({ saleCond: "Múltiples métodos de pago" });
     expect(validateInvoice(multiple, client, products, 100)).not.toBeNull();
