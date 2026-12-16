@@ -119,7 +119,7 @@ const Invoices = () => {
         const cuitOption = lastSearchRef.current?.cuitOption ?? values.cuitOption;
         const promise = cancelInvoice(cuitOption, id)
           .then((res) => {
-            openInNewTab(res.result);
+            if (res.result) openInNewTab(res.result);
 
             setInvoices((prevState) => {
               const updatedInvoices = prevState.map((invoice) =>
@@ -136,22 +136,26 @@ const Invoices = () => {
 
         toast.promise(promise, {
           loading: "Generando nota de crédito...",
-          success: (data) => (
-            <span>
+          success: (data) =>
+            // Sin result la NC se emitió pero falló su PDF: msg avisa que no hay que reintentar
+            data.result ? (
+              <span>
+                <b>{data.msg}</b>
+                <br />
+                En caso de que la nota de crédito no se abra, podés visualizarla en el siguiente enlace:
+                <br />
+                <a
+                  href={data.result}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontWeight: "bold", textDecoration: "underline" }}
+                >
+                  Ver nota de crédito
+                </a>
+              </span>
+            ) : (
               <b>{data.msg}</b>
-              <br />
-              En caso de que la nota de crédito no se abra, podés visualizarla en el siguiente enlace:
-              <br />
-              <a
-                href={data.result}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ fontWeight: "bold", textDecoration: "underline" }}
-              >
-                Ver nota de crédito
-              </a>
-            </span>
-          ),
+            ),
           error: (err) => `${err.error}`,
           finally: () => setLoadingCancel(false),
         });

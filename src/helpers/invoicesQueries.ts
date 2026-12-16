@@ -23,13 +23,19 @@ interface GetBudgetsResponse {
   infoPagination: PaginationInfo;
 }
 
-interface CreateInvoiceResponse {
+interface CreateBudgetResponse {
   result: string;
   msg: string;
 }
 
+// result es null si el comprobante se emitió pero falló su PDF (msg lo explica)
+interface CreateInvoiceResponse {
+  result: string | null;
+  msg: string;
+}
+
 interface CancelInvoiceResponse {
-  result: string;
+  result: string | null;
   msg: string;
   newCreditNote: FullInvoice;
 }
@@ -64,7 +70,7 @@ export const getBudgets = (
 ): Promise<GetBudgetsResponse> =>
   apiRequest("/budgets", { params: buildSearchParams(payload, page) });
 
-export const createBudget = (payload: NewBudget): Promise<CreateInvoiceResponse> =>
+export const createBudget = (payload: NewBudget): Promise<CreateBudgetResponse> =>
   apiRequest("/budgets", { method: "POST", data: payload });
 
 export const createInvoice = (payload: NewInvoice): Promise<CreateInvoiceResponse> => {

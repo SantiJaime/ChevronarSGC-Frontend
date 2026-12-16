@@ -19,7 +19,6 @@ import {
   DEBIT_CARDS,
   SALE_CONDITIONS,
 } from "../../constants/const";
-import { NumericFormat } from "react-number-format";
 import { IUpdateSalePaymentMethod, updateSalePaymentMethodSchema } from "../../validators/sale.validators";
 import { TAX_CONFIG } from "../../constants/card_tax";
 import { toast } from "sonner";
@@ -41,6 +40,23 @@ interface Props {
   show: boolean;
   onHide: () => void;
 }
+
+// Interés según la tarjeta y las cuotas (TAX_CONFIG). Sin crédito no hay interés.
+// undefined: la combinación no existe o todavía no se eligió la tarjeta
+const getInterest = (values: {
+  method: string;
+  creditCard?: string;
+  paymentsQuantity: string;
+}): number | undefined => {
+  if (values.method !== "Crédito") return 0;
+  const payments = isNaN(Number(values.paymentsQuantity))
+    ? values.paymentsQuantity.toUpperCase()
+    : Number(values.paymentsQuantity);
+  return TAX_CONFIG[values.creditCard ?? ""]?.[payments];
+};
+
+const formatInterest = (interest: number): string =>
+  `${Number((interest * 100).toFixed(2))}%`;
 
 const UpdateSalePaymentMethods: React.FC<Props> = ({ sale, show, onHide }) => {
   const { handleUpdatePaymentMethod, loadingAuthorize } = useSales();
@@ -70,31 +86,21 @@ const UpdateSalePaymentMethods: React.FC<Props> = ({ sale, show, onHide }) => {
       return;
     }
 
-    let interest: number | null = null;
-
-    let totalWithInterest = values.total;
-
-    if (values.method === "Crédito") {
-      const payments = isNaN(Number(values.paymentsQuantity))
-        ? values.paymentsQuantity.toUpperCase()
-        : Number(values.paymentsQuantity);
-
-      interest = TAX_CONFIG[values.creditCard as string][payments];
-
-      if (interest === undefined) {
-        toast.error(
-          `No existen ${values.paymentsQuantity} cuotas para la tarjeta ${values.creditCard}`,
-        );
-        return;
-      }
-
-      totalWithInterest += totalWithInterest * interest;
+    const interest = getInterest(values);
+    if (interest === undefined) {
+      toast.error(
+        `No existen ${values.paymentsQuantity} cuotas para la tarjeta ${values.creditCard}`,
+      );
+      return;
     }
+
+    // El total de la venta no se edita: solo cambia lo que se cobra según el interés
+    const totalWithInterest = values.total + values.total * interest;
 
     Swal.fire({
       title:
         "¿Estás seguro de modificar el método de pago de este presupuesto?",
-      text: `Interés: ${(interest ?? 0) * 100}% - Valor total: $${formatPrice(totalWithInterest)}`,
+      text: `Interés: ${formatInterest(interest)} - Valor total: $${formatPrice(totalWithInterest)}`,
       icon: "info",
       showCancelButton: true,
       confirmButtonColor: "#05b000",
@@ -153,38 +159,31 @@ const UpdateSalePaymentMethods: React.FC<Props> = ({ sale, show, onHide }) => {
               handleSubmit,
               setFieldValue,
             }) => {
+              const interest = getInterest(values);
               return (
                 <form onSubmit={handleSubmit}>
                   <div className="mb-4">
-                    <Label htmlFor="saleTotalId">Valor total de la venta</Label>
+                    <Label htmlFor="saleTotalWithInterestId">Total a cobrar</Label>
                     <div className="relative mt-1">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                         <DollarSign className="h-4 w-4" />
                       </div>
-                      <NumericFormat
-                        id="saleTotalId"
-                        thousandSeparator="."
-                        decimalSeparator=","
-                        decimalScale={2}
-                        prefix="$"
-                        name="total"
-                        placeholder="10.000"
-                        value={values.total}
-                        onValueChange={({ value }) =>
-                          setFieldValue("total", Number(value))
+                      {/* Solo lectura: se calcula con el total de la venta y el interés de la tarjeta */}
+                      <Input
+                        id="saleTotalWithInterestId"
+                        readOnly
+                        value={
+                          interest === undefined
+                            ? "Elegí la tarjeta y una cantidad de cuotas válida"
+                            : `$${formatPrice(values.total + values.total * interest)}`
                         }
-                        className={`flex h-10 w-full rounded-lg border bg-background pl-10 pr-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                          touched.total && errors.total
-                            ? "border-destructive"
-                            : "border-input"
-                        }`}
+                        className="pl-10"
                       />
                     </div>
-                    {errors.total && touched.total && (
-                      <span className="text-sm text-destructive">
-                        {errors.total}
-                      </span>
-                    )}
+                    <small className="text-muted-foreground">
+                      Total de la venta: ${formatPrice(values.total)}
+                      {interest ? ` + ${formatInterest(interest)} de interés` : ""}
+                    </small>
                   </div>
                   <div className="mb-4">
                     <Label htmlFor="salePaymentMethod">Método de pago</Label>
