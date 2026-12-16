@@ -25,9 +25,15 @@ export const TITANO_TAX: Record<number, number> = {
   3: 0.1
 }
 
+export const VISA_MACRO_TAX: Record<number, number> = {
+  1: 0,
+  3: 0
+}
+
 export const TAX_CONFIG: Record<string, TaxTable> = {
   Naranja: NARANJA_TAX,
   Visa: VISA_TAX,
+  "Visa Macro": VISA_MACRO_TAX,
   Mastercard: VISA_TAX,
   "American Express": VISA_TAX,
   Cabal: VISA_TAX,

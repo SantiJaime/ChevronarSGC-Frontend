@@ -7,6 +7,7 @@ export const URL: string = config
 export const CREDIT_CARDS = [
   "Naranja",
   "Visa",
+  "Visa Macro",
   "Mastercard",
   "American Express",
   "Cabal",
