@@ -71,7 +71,7 @@ const NewInvoice = () => {
     setLoading(true);
     const promise = createInvoice(payload)
       .then((res) => {
-        openInNewTab(res.result);
+        if (res.result) openInNewTab(res.result);
         resetForm();
         setClient(null);
         setSearchTerm("");
@@ -82,24 +82,28 @@ const NewInvoice = () => {
 
     toast.promise(promise, {
       loading: "Generando factura...",
-      success: (data) => (
-        <span>
+      success: (data) =>
+        // Sin result la factura se emitió pero falló su PDF: msg avisa que no hay que reintentar
+        data.result ? (
+          <span>
+            <b>{data.msg}</b>
+            <br />
+            {
+              "En caso de que la factura no se abra, podés visualizarla en el siguiente enlace: "
+            }
+            <br />
+            <a
+              href={data.result}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontWeight: "bold", textDecoration: "underline" }}
+            >
+              Ver factura
+            </a>
+          </span>
+        ) : (
           <b>{data.msg}</b>
-          <br />
-          {
-            "En caso de que la factura no se abra, podés visualizarla en el siguiente enlace: "
-          }
-          <br />
-          <a
-            href={data.result}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ fontWeight: "bold", textDecoration: "underline" }}
-          >
-            Ver factura
-          </a>
-        </span>
-      ),
+        ),
       error: (err) => `${err.error}`,
       finally: () => setLoading(false),
     });
