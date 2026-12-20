@@ -1,0 +1,4 @@
+node_modules
+dist
+.git
+# .env NO se ignora: el build necesita las VITE_* (son públicas, terminan en el bundle)
