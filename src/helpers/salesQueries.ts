@@ -1,12 +1,17 @@
-import { type IAuthorizeSale } from "../validators/sale.validators";
+import {
+  type IAuthorizeSale,
+  type IUpdateSalePaymentMethod,
+} from "../validators/sale.validators";
 import { apiRequest } from "./authQueries";
 
 interface FullPaymentsInfo extends IAuthorizeSale {
   totalValue: number;
+  payments?: PaymentMethods[];
 }
 
-interface UpdateSalePayments extends IAuthorizeSale {
+interface UpdateSalePayments extends IUpdateSalePaymentMethod {
   totalWithInterest: number;
+  payments?: PaymentMethods[];
 }
 
 export const getSales = (payload: SaleSearch, page: number): Promise<GetSalesResponse> => {

@@ -94,8 +94,7 @@ export const validateAuthorizeSale = (
 
   if (
     values.method === "Múltiples métodos de pago" &&
-    multiplePaymenstTotal &&
-    multiplePaymenstTotal < saleTotal
+    (multiplePaymenstTotal === undefined || multiplePaymenstTotal < saleTotal)
   ) {
     return "Aún no se ha alcanzado el total del presupuesto, por favor agregue otro método de pago o modifique el valor a pagar";
   }
