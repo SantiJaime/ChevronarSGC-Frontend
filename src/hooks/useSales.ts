@@ -11,7 +11,10 @@ import {
   updateSalePaymentMethod,
 } from "../helpers/salesQueries";
 import { toast } from "sonner";
-import { IAuthorizeSale } from "../validators/sale.validators";
+import {
+  type IAuthorizeSale,
+  type IUpdateSalePaymentMethod,
+} from "../validators/sale.validators";
 import { IGetProductSales } from "../validators/product.validators";
 import { getProductSales } from "../helpers/productsQueries";
 
@@ -20,8 +23,9 @@ interface FullPaymentsInfo extends IAuthorizeSale {
   payments?: PaymentMethods[];
 }
 
-interface UpdateSalePayments extends IAuthorizeSale {
+interface UpdateSalePayments extends IUpdateSalePaymentMethod {
   totalWithInterest: number;
+  payments?: PaymentMethods[];
 }
 
 const useSales = () => {
@@ -129,6 +133,7 @@ const useSales = () => {
       setSales((prevSales) =>
         prevSales.map((s) => (s._id === id ? res.sale : s)),
       );
+      return res;
     } catch (error) {
       const err = error as { error: string };
       toast.error(err.error);

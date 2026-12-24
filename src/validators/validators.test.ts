@@ -56,6 +56,7 @@ describe("validadores de ventas y pagos", () => {
   const sale = { method: "Múltiples métodos de pago", paymentsQuantity: "1" };
 
   it("no autoriza si los pagos no llegan al total", () => {
+    expect(validateAuthorizeSale(sale, 1000, 0)).toMatch(/total/);
     expect(validateAuthorizeSale(sale, 1000, 999)).toMatch(/total/);
     expect(validateAuthorizeSale(sale, 1000, 1000)).toBeNull();
   });
