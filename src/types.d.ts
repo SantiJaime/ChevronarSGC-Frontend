@@ -201,10 +201,19 @@ interface FullSale extends SaleWithProducts {
   authorized: boolean;
 }
 
+interface SalePaymentMethod {
+  _id?: string;
+  paymentMethodId: number;
+  payment: string;
+  total: number;
+  totalWithInterest: number;
+}
+
 interface FullSaleWithPayments extends FullSale {
   payments: string;
   totalWithInterest: number;
   paymentMethodId: number;
+  paymentMethods?: SalePaymentMethod[];
 }
 
 interface CreateSaleResponse {
